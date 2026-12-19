@@ -1,4 +1,5 @@
-use std::collections::BinaryHeap;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 
 /// Day 1, Part 1: Find the three most frequent IDs and return their product.
 pub fn part1(input: &str) -> u64 {
@@ -16,8 +17,20 @@ pub fn part1(input: &str) -> u64 {
     (0..3).map(|_| heap.pop().unwrap().1).product()
 }
 
-pub fn part2(_input: &str) -> u64 {
-    todo!("implement day 1 part 2")
+pub fn part2(input: &str) -> u64 {
+    let mut counts: HashMap<u64, u64> = HashMap::new();
+
+    input.lines().for_each(|line| {
+        let mut v = line.trim().parse::<u64>().unwrap();
+        *counts.entry(v).or_insert(0) += 1;
+    });
+
+    let mut freq_vec: Vec<(u64, u64)> = counts.into_iter().collect();
+    freq_vec.sort_by(|(_, a), (_, b)| a.cmp(b));
+
+    println!("{:?}", freq_vec);
+
+    freq_vec.iter().take(3).map(|(x, _)| x).product()
 }
 
 #[cfg(test)]
@@ -57,5 +70,17 @@ mod tests {
         let input = crate::read_input(1);
         let answer = part1(&input);
         println!("Day 1 Part 1: {answer}");
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(EXAMPLE), 193_050);
+    }
+
+    #[test]
+    fn part2_task() {
+        let input = crate::read_input(1);
+        let answer = part2(&input);
+        println!("Day 1 Part 2: {answer}");
     }
 }
